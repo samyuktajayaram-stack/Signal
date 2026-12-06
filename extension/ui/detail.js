@@ -51,13 +51,13 @@ export async function openPod(p, el, { how = 'click', cat = null, list = false }
   const v = menuView(); cur.clip.appendChild(v); cur.view = v; wireMenu(v);
   const head = v.querySelector('.pd-head').offsetHeight + 4, H = v.offsetHeight;
   play4(v.querySelector('.pd-logo'));
-  if (phone || reduce()) { setSize(MENU_W, H); v.classList.add('wide', 'open'); pod.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE }); }
+  if (phone || reduce()) { setSize(MENU_W, H); if (!phone) pod.style.left = fitLeft() + 'px'; v.classList.add('wide', 'open'); pod.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE }); }
   else {
     // the logo widens sideways into a pill with the headline, then the pill grows down to show the sentence
     mark.style.visibility = 'hidden';
     setSize(PILL, PILL);
     v.classList.add('wide');
-    await size(MENU_W, Math.max(PILL, head), 420);
+    await size(MENU_W, Math.max(PILL, head), 420, fitLeft()); // near the right edge (Instagram) it widens leftwards
     if (!cur || cur.pod !== pod) return;
     v.classList.add('open');
     await size(MENU_W, H, 380);
@@ -72,6 +72,7 @@ function place() {
   cur.x0 = r.left + scrollX - PAD; cur.y0 = r.top + scrollY - PAD;
   cur.pod.style.left = cur.x0 + 'px'; cur.pod.style.top = cur.y0 + 'px';
 }
+const fitLeft = () => Math.min(cur.x0, scrollX + document.documentElement.clientWidth - MENU_W - 16);
 function setSize(w, h) { cur.clip.style.width = w + 'px'; cur.clip.style.height = h + 'px'; }
 async function size(w, h, ms, left) {
   const c = cur.clip, w0 = c.offsetWidth, h0 = c.offsetHeight, pod = cur.pod, l0 = parseFloat(pod.style.left) || 0;

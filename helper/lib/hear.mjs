@@ -33,7 +33,15 @@ let INDEX = null;
 function index() {
   if (INDEX) return INDEX;
   const docs = [], df = new Map();
-  const idf = w => Math.log((docs.length + 1) / ((df.get(w) || 0) + 0.5));
+  // how unusual a word is, judged against the 845 noted posts as well as the posts you saw: with only a handful
+  // of posts, everyday words ("see", "people") would look rare and match too early
+  let bg = 0;
+  try { for (const t of Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'map.json'), 'utf8')).text || {})) { bg++; for (const w of new Set(tokens(t))) df.set(w, (df.get(w) || 0) + 1); } } catch {}
+  // and against everyday English (word frequencies from wordfreq, data/word-frequency.json): "city" or "park" are
+  // never rare, whatever the posts say
+  const zipf = new Map();
+  try { for (const [w, z] of Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'word-frequency.json'), 'utf8')))) { const k = CONCEPT_OF.get(w) || CONCEPT_OF.get(stem(w)) || stem(w); if (!(zipf.get(k) >= z)) zipf.set(k, z); } } catch {}
+  const idf = w => Math.min(Math.log((docs.length + bg + 1) / ((df.get(w) || 0) + 0.5)), zipf.has(w) ? Math.max(0, 6.5 - zipf.get(w)) : 5.5);
   return (INDEX = { docs, idf, df });
 }
 
@@ -82,13 +90,18 @@ export async function hear(said, seen, debug = false) {
     const W = shared.reduce((s, w) => s + idf(w), 0);
     // two ideas in common is enough; so is one that only these posts have (Shaq, the Hollywood sign, the church)
     const rare = shared.filter(w => w in CONCEPTS && (df.get(w) || 0) <= 2); // a known idea, not a stray word like "new" or "night"
-    const words = shared.length >= 2 ? Math.min(1, (W / (W + 3)) * 1.5) : rare.length ? 0.62 : 0;
+    const ws = shared.map(idf).sort((x, y) => y - x); // two telling words, not one name plus an everyday word
+    const words = shared.length >= 2 && ws[1] >= 2 ? Math.min(1, (W / (W + 3)) * 1.5) : rare.length ? 0.62 : shared.length >= 2 ? 0.45 : 0;
     const meaning = qv && d.vec ? Math.min(1, Math.max(0, (dot(qv, d.vec) - 0.22) / 0.4)) : 0;
-    return { id: d.id, story: d.story, shared, words: +words.toFixed(3), meaning: +meaning.toFixed(3), score: Math.max(words, meaning) };
+    // meaning alone must be very close: with short posts, one shared name (a town, a person) already looks similar
+    return { id: d.id, story: d.story, shared, words: +words.toFixed(3), meaning: +meaning.toFixed(3), score: Math.max(words, meaning >= 0.9 ? meaning : Math.min(meaning, 0.55)) };
   }).sort((a, b) => b.score - a.score);
   if (debug) console.log(JSON.stringify(scored.slice(0, 3)));
   last = Math.max(scored[0]?.score || 0, scored.some(d => d.shared.length) ? 0.35 : 0);
   if (scored[0].score < 0.6) return null;
+  // one unusual word (a place, a name) is a hint, not a match: wait for a bit more of the sentence. Until then the
+  // menu bar only shows Signal is picking something up.
+  if (q.length < 3) { last = Math.max(last, 0.5); return null; }
   // several posts fit about equally (the same photo shared by different accounts)? the one seen most recently
   const close = scored.filter(d => scored[0].score - d.score < 0.1);
   const best = close.sort((a, b) => seen.lastIndexOf(b.id) - seen.lastIndexOf(a.id))[0];

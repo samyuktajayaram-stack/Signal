@@ -1,5 +1,5 @@
 .env
-node_modules/
+node_modules
 models/base/
 helper/data/live/
 tests/shots/
