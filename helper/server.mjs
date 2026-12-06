@@ -17,7 +17,7 @@ const PORT = +process.env.PORT || 5190;
 const HOST = process.env.HOST || '127.0.0.1';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
 const LIVE = { on: false, match: null, near: 0, cmds: [], helper: 0 };
-const MOUNTS = [['/thumbs/', path.join(ROOT, 'data', 'thumbs')], ['/fonts/', path.join(ROOT, '..', 'extension', 'fonts')], ['/icons/', path.join(ROOT, '..', 'extension', 'icons')], ['/ui/', path.join(ROOT, '..', 'extension', 'ui')], ['/atlas/', path.join(ROOT, 'atlas')]];
+const MOUNTS = [['/thumbs/', path.join(ROOT, 'data', 'thumbs')], ['/fonts/', path.join(ROOT, '..', 'extension', 'fonts')], ['/icons/', path.join(ROOT, '..', 'extension', 'icons')], ['/ui/', path.join(ROOT, '..', 'extension', 'ui')], ['/atlas/', path.join(ROOT, '..', 'extension', 'atlas')]];
 
 const send = (res, code, body, type = 'text/plain; charset=utf-8', extra = {}) => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', ...extra }); res.end(body); };
 const json = (res, code, o) => send(res, code, JSON.stringify(o), TYPES['.json']);

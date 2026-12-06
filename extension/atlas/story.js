@@ -111,13 +111,13 @@ export function openStory(st, startId) {
 // Narratives are rings of dots: the emerging ones (spreading fast) and the wider ones the posts fall into. Choosing a
 // ring dims the rest, its posts show as pictures, and a small card says it in a sentence.
 let MAP = null;
-const mapData = async () => MAP || (MAP = window.SIGNAL_MAP || await fetch('map.json').then(r => r.json()).catch(() => ({ regions: [], text: {}, when: {} })));
+export const mapData = async () => MAP || (MAP = window.SIGNAL_MAP || await fetch('map.json').then(r => r.json()).catch(() => ({ regions: [], text: {}, when: {} })));
 const IMG = new Map();
 const img = src => { if (!src) return null; let im = IMG.get(src); if (!im) { im = new Image(); im.decoding = 'async'; im.src = src; IMG.set(src, im); im.onload = () => window.__spDirty?.(); } return im.complete && im.naturalWidth ? im : null; };
 const LOGO25 = [...Array(25)].map((_, i) => [i % 5, Math.floor(i / 5)]);
 
 // a wider narrative, shaped like an emerging one so the scroll can show it
-function regionStory(r, M) {
+export function regionStory(r, M) {
   const P = pts().filter(p => p[4] === r.id);
   const t = P.map(p => Date.parse(M.when[p[0]] || '')).filter(x => !isNaN(x)); const t0 = Math.min(...t), t1 = Math.max(...t);
   const perDay = new Array(14).fill(0); for (const x of t) perDay[Math.min(13, Math.floor((x - t0) / Math.max(1, t1 - t0) * 14))]++;

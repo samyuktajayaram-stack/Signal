@@ -48,6 +48,22 @@ async def main():
             if not await sp.count(): break
             if 'Spread' in (await sp.inner_text()): await sp.click(); await page.wait_for_timeout(1800); await page.screenshot(path=f'{SHOTS}/x-6-spread.png'); break
             await sp.click(); await page.wait_for_timeout(1500)
+        # the narrative scroll and the Atlas, full-screen over the page
+        th = page.locator('.sg-pod .pc-th [data-post]')
+        if await th.count():
+            await th.first.click(); await page.wait_for_timeout(3500); await page.screenshot(path=f'{SHOTS}/x-7-scroll.png')
+            fr = page.frame_locator('iframe.sg-frame'); await fr.locator('.ov-back').click(); await page.wait_for_timeout(1500)
+            print('scroll closed:', await page.locator('iframe.sg-frame').count() == 0)
+        await page.locator('.sg-mark.solid').first.click(); await page.wait_for_timeout(1200)
+        await page.locator('.sg-pod .pd-go').click(); await page.wait_for_timeout(1000)
+        rows = page.locator('.sg-pod .pd-row:not(.none)')
+        for i in range(await rows.count()):
+            if 'Spread' in await rows.nth(i).inner_text(): await rows.nth(i).click(); break
+        await page.wait_for_timeout(1800)
+        if await page.locator('.sg-pod .pc-map').count():
+            await page.screenshot(path=f'{SHOTS}/x-8-spread.png')
+            await page.locator('.sg-pod .pc-map').click(); await page.wait_for_timeout(4000); await page.screenshot(path=f'{SHOTS}/x-9-atlas.png')
+            await page.keyboard.press('Escape'); await page.wait_for_timeout(600)
         await page.keyboard.press('Escape'); await page.wait_for_timeout(400); await page.keyboard.press('Escape'); await page.wait_for_timeout(800)
         # ---- Instagram
         await page.goto('https://www.instagram.com/'); await page.wait_for_timeout(5000)

@@ -3,10 +3,11 @@
    site, and a small reset so the site's styles don't leak in. */
 @font-face{font-family:"Geist";src:url("chrome-extension://__MSG_@@extension_id__/fonts/Geist-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Geist Mono";src:url("chrome-extension://__MSG_@@extension_id__/fonts/GeistMono-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
-.sg-pod, .sg-pod *, .sg-mark, .sg-mark *, .sg-x, .sg-x *, .sg-pause, .sg-pause * { box-sizing: border-box; }
-.sg-pod button, .sg-mark, .sg-x button, .sg-pause button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; margin: 0; text-align: left; letter-spacing: normal; text-transform: none; }
-.sg-pod a { color: inherit; text-decoration: none; }
-.sg-pod h3, .sg-pod p { margin: 0; }
+:where(.sg-pod, .sg-pod *, .sg-mark, .sg-mark *, .sg-x, .sg-x *, .sg-pause, .sg-pause *) { box-sizing: border-box; }
+:where(.sg-pod button, .sg-mark, .sg-x button, .sg-pause button) { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; margin: 0; text-align: left; letter-spacing: normal; text-transform: none; }
+:where(.sg-pod, .sg-pause, .sg-mark) :focus:not(:focus-visible), :where(.sg-mark):focus:not(:focus-visible) { outline: none; }
+:where(.sg-pod a) { color: inherit; text-decoration: none; }
+:where(.sg-pod h3, .sg-pod p) { margin: 0; }
 @keyframes sgdot { 
   0%, 100% { opacity: 0.25; }
   50% { opacity: 1; }

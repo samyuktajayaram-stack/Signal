@@ -44,7 +44,7 @@ export async function openPod(p, el, { how = 'click', cat = null, list = false }
   const pod = document.createElement('div'); pod.className = 'sg-pod' + (phone ? ' sheet' : ''); pod.setAttribute('role', 'dialog'); pod.setAttribute('aria-label', 'Signal');
   pod.innerHTML = `<div class="pd-clip"></div>`;
   document.body.appendChild(pod);
-  cur = { p, el, mark, pod, clip: pod.querySelector('.pd-clip'), state: 'gist', cat: null, t0: performance.now() }; S.current = p.id;
+  cur = { p, el, mark, pod, clip: pod.querySelector('.pd-clip'), state: 'gist', cat: null, t0: performance.now(), morphing: true }; S.current = S.last = p.id; if (!p.signal.checked && hooks.autoCheck(p)) askClaude(); // Claude looks at it as you open it, like the study's pre-checked posts
   place();
   S.opened.add(p.id); mark.classList.add('seen');
   log('gist_open', { post: p.id, layer: 'gist', value: how });
@@ -63,6 +63,7 @@ export async function openPod(p, el, { how = 'click', cat = null, list = false }
     await size(MENU_W, H, 380);
   }
   if (!cur || cur.pod !== pod) return;
+  cur.morphing = false;
   if (cat) openCard(cat, 'click'); else if (list) showList();
 }
 function place() {
@@ -91,39 +92,31 @@ function menuView() {
   const p = cur.p, rs = rowsOf(p), stood = rs.filter(r => r.n).length;
   const v = document.createElement('div'); v.className = 'pd-view menu';
   v.innerHTML = `<div class="pd-head"><button class="pd-logo" aria-label="Signal">${dots('logo', 17, '#FFFFFF', { frame: 4 })}</button><div class="pd-ht"><b>${stood} of 5 stood out</b></div></div>
-    <div class="pd-gist"><p>${esc(p.signal.gist || (stood ? 'Signal noticed something worth a look.' : 'Nothing stood out to the models on this computer.'))}</p>${askHTML(p)}<button class="pd-go"><span>See the five questions</span>${DOWN(20)}</button></div>
+    <div class="pd-gist"><p>${esc(p.signal.gist || (stood ? 'Signal noticed something worth a look.' : 'Nothing stood out to the models on this computer.'))}</p><button class="pd-go"><span>See the five questions</span>${DOWN(20)}</button></div>
     <div class="pd-rows">${rs.map(r => `<button class="pd-row ${r.n ? '' : 'none'}" data-cat="${r.id}" aria-label="${esc(r.name)}: ${esc(r.q)}">
       <span class="pd-ic">${dots(r.id, 21, '#FFFFFF', { frame: 3, rest: r.n ? '#3A3A3A' : '#2E2E2E' })}</span>
       <span class="pd-lb"><b>${esc(r.name)}</b><small>${r.n ? `${lvWord(r.top)} · ${r.n} cue${r.n > 1 ? 's' : ''}` : 'Nothing noticed'}</small><em>${esc(r.q)}</em></span>
     </button>`).join('')}</div>`;
   return v;
 }
-function askHTML(p) {
-  if (p.signal.checked) return '';
-  if (p._asking) return `<div class="pd-ask busy"><span class="pd-ic">${dots('logo', 14, '#FFFFFF', { frame: 0 })}</span><span>Checking with Claude and the web…</span></div>`;
-  return `<button class="pd-ask"><span>${p._askErr ? esc(p._askErr) : 'Ask Claude to check it'}</span>${p._askErr ? '' : NE(20)}</button>`;
-}
-function wireAsk(v) {
-  const b = v.querySelector('button.pd-ask'); if (b) b.onclick = e => { e.stopPropagation(); askClaude(); };
-  const busy = v.querySelector('.pd-ask.busy .pd-ic'); if (busy) loop(busy);
-}
 async function askClaude() {
   if (!cur || cur.p._asking) return; const p = cur.p;
-  p._asking = true; p._askErr = null; refreshOpen();
+  p._asking = true; p._askErr = null;
   log('claude_ask', { post: p.id });
-  try { await hooks.check(p); } catch (e) { p._askErr = e.message; }
-  p._asking = false; if (cur?.p === p) refreshOpen();
+  let ok = true;
+  try { await hooks.check(p); } catch (e) { ok = false; p._askErr = e.message; console.info('Signal: Claude check failed · ' + e.message); }
+  p._asking = false; if (cur?.p === p && (ok || cur.state === 'card')) refreshOpen();
 }
 // the post's cues changed (Claude finished, or a twin turned up): rebuild what's open in place
 export async function refreshOpen() {
-  if (!cur || cur.busy) return;
+  if (!cur || !cur.view) return;
+  if (cur.busy || cur.morphing) { clearTimeout(refreshOpen.t); refreshOpen.t = setTimeout(refreshOpen, 300); return; } // let the open finish first
   if (cur.state === 'card') { const v = cardView(catOf(cur.p, cur.cat)); v.style.width = CARD_W + 'px'; cur.view.replaceWith(v); cur.view = v; wireCard(v, cur.cat); await refit(); return; }
   const v = menuView(); v.classList.add('wide', 'open'); if (cur.state === 'list') v.classList.add('list', 'quiet');
   cur.view.replaceWith(v); cur.view = v; wireMenu(v);
   const H = v.scrollHeight; await size(MENU_W, cur.state === 'list' ? fit(H) : H, 300);
 }
 function wireMenu(v) {
-  wireAsk(v);
   const lg = v.querySelector('.pd-logo'); lg.onpointerenter = () => play4(lg); lg.onclick = e => { e.stopPropagation(); play4(lg); };
   v.querySelector('.pd-go').onclick = e => { e.stopPropagation(); showList(); };
   v.querySelector('.pd-gist p').onclick = e => { e.stopPropagation(); showList(); };
@@ -223,13 +216,12 @@ function cardView(c) {
     <h3>${esc(c.q)}</h3><div class="pc-lv">${c.cues.length ? `${lvWord(top)} · ${c.cues.length} cue${c.cues.length > 1 ? 's' : ''}` : 'Nothing stood out here'}</div>
     <div class="pc-cues">${c.cues.map(cueHTML).join('')}</div>`;
   if (c.id === 'spread' && st) h += narrativeHTML(st);
-  if (!cur.p.signal.checked) h += `<p class="pc-pend">Claude hasn’t checked this post yet, so this shows only what the models on this computer found.</p>${askHTML(cur.p)}`;
+  if (!cur.p.signal.checked) h += `<p class="pc-pend">${cur.p._asking ? 'Claude is checking this post now. This card updates when it’s done.' : 'Claude hasn’t checked this post yet, so this shows only what the local models found.'}</p>`;
   if (nx && nx.id !== c.id) h += `<button class="pc-next" data-cat="${nx.id}"><span class="pd-ic">${dots(nx.id, 20, '#FFFFFF', { frame: 3 })}</span><span>Next: ${esc(nx.name)}</span>${NE(20)}</button>`;
   v.innerHTML = h; return v;
 }
 function wireCard(v, cat) {
   const p = cur.p, c = catOf(p, cat), st = storyOf(p);
-  wireAsk(v);
   v.querySelector('.pc-back').onclick = e => { e.stopPropagation(); backToList(); };
   const ic = v.querySelector('.pc-ic'); ic.onpointerenter = () => play4(ic);
   v.querySelector('.pc-next')?.addEventListener('click', e => { e.stopPropagation(); openCard(e.currentTarget.dataset.cat, 'next'); });

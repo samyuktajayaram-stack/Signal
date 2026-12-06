@@ -7,7 +7,7 @@ import { attachMark, openPod, closeDetail, refreshOpen } from './detail.js';
 import { dots, logoMark, play, setFrame } from './dots.js';
 import { esc } from './pods.js';
 
-let A = null, settings = { on: true, ask: 'click' }, helper = true;
+let A = null, settings = { on: true, ask: 'open' }, helper = true;
 const tracked = new WeakMap();       // article → key
 const visible = new Set();           // articles on screen
 const send = msg => new Promise(res => { try { chrome.runtime.sendMessage(msg, r => { void chrome.runtime.lastError; res(r || { error: 'Signal’s extension restarted. Reload the page.' }); }); } catch { res({ error: 'Signal’s extension restarted. Reload the page.' }); } });
@@ -24,6 +24,7 @@ export async function start(adapter) {
   hooks.column = el => A.column?.(el) || el;
   hooks.textEl = el => A.textEl(el);
   hooks.highlight = highlight;
+  hooks.autoCheck = () => settings.ask !== 'off';
   hooks.check = async p => { const r = await send({ type: 'signal-check', key: p.id }); if (r.error) throw new Error(r.error); update(p.id, r); };
   new MutationObserver(() => { clearTimeout(scan.t); scan.t = setTimeout(scan, 150); }).observe(A.observeRoot() || document.body, { childList: true, subtree: true });
   scan();
@@ -53,7 +54,7 @@ async function look(el) {
     const r = await send({ type: 'signal-analyze', post: { platform: post.platform, id: post.id, url: post.url, author: post.name, handle: post.handle, verified: post.verified, text: post.text, images: p.images, ts: post.ts, account_age_days: post.account_age_days } });
     if (r.error) { S.posts.delete(key); if (/helper|fetch|Failed/.test(r.error)) noHelper(); return; }
     helper = true; update(key, r, true);
-    if (settings.ask === 'cued' && r.flag && !r.checked) hooks.check(p).catch(() => {});
+    if (!r.checked && ((settings.ask === 'cued' && r.flag) || settings.ask === 'all')) hooks.check(p).catch(() => {});
   }
   p.el = el; place(el, p);
 }
@@ -67,17 +68,18 @@ function update(key, r, first = false) {
 // ---------------------------------------------------------------- the logo on a post
 function place(el, p, arrive = true) {
   if (!p.signal || !settings.on) return;
+  const flag = p.signal.flag;
+  if (!flag) { el.querySelector('.cl-slot .sg-mark')?.remove(); return; }
   const slot = A.iconSlot(el); if (!slot) return;
   let mark = slot.querySelector('.sg-mark');
-  const flag = p.signal.flag;
-  if (mark && mark._p === p && mark.classList.contains('quiet') === !flag) return;
+  if (mark && mark._p === p) return;
   if (!mark) { mark = document.createElement('button'); mark.type = 'button'; slot.appendChild(mark); }
-  mark.className = 'sg-mark' + (flag ? '' : ' quiet'); mark._p = p;
-  mark.setAttribute('aria-label', flag ? 'Signal noticed something. Open it.' : 'Signal: nothing stood out. Open to ask Claude.');
-  mark.innerHTML = logoMark(30, flag && !S.shown?.has(p.id) && arrive ? 0 : 4);
+  mark.className = 'sg-mark'; mark._p = p;
+  mark.setAttribute('aria-label', 'Signal noticed something. Open it.');
+  mark.innerHTML = logoMark(30, !S.shown?.has(p.id) && arrive ? 0 : 4);
   attachMark(p, el, mark);
   requestAnimationFrame(() => mark.classList.add('in'));
-  if (flag) {
+  {
     S.shown = S.shown || new Set();
     if (!S.shown.has(p.id) && arrive) { S.shown.add(p.id); log('glance_shown', { post: p.id, layer: 'glance' }); play(mark, { ms: 170 }).then(() => setFrame(mark, 4)); } // fills once, corner to corner
     mark.classList.add('solid');

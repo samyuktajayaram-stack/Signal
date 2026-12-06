@@ -31,7 +31,7 @@ export function postEl(p, { compact = false } = {}) {
     <div class="body">
       <div class="hd"><b>${esc(p.name)}</b>${p.verified ? VER : ''}<span class="h">${esc(p.handle)} · ${esc(p.date)}</span><span class="sp"></span><span class="slot"></span><span class="more">···</span></div>
       <div class="txt">${textHTML(p.text)}</div>
-      ${imgs.length ? `<div class="media n${imgs.length}">${imgs.map(s => `<img src="/${s}" alt="" loading="lazy">`).join('')}</div>` : ''}
+      ${imgs.length ? `<div class="media n${imgs.length}">${imgs.map(s => `<img src="${/^(https?:|data:)/.test(s) ? s : '/' + s}" alt="" loading="lazy">`).join('')}</div>` : ''}
       ${compact || !p.metrics ? '' : `<div class="acts">
         <button class="rr">${svg('reply')}<span>${fmt(m.replies)}</span></button>
         <button class="rp ${S.reposted.has(p.id) ? 'on' : ''}" aria-label="Repost">${svg('repost')}<span>${fmt(m.reposts + (S.reposted.has(p.id) ? 1 : 0))}</span></button>

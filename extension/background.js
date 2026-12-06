@@ -42,4 +42,4 @@ chrome.notifications.onClicked.addListener(async id => {
   chrome.notifications.clear(id);
 });
 
-chrome.runtime.onInstalled.addListener(d => { if (d.reason === 'install') chrome.storage.local.set({ on: true, ask: 'click' }); });
+chrome.runtime.onInstalled.addListener(d => { if (d.reason === 'install') chrome.storage.local.set({ on: true, ask: 'open' }); });

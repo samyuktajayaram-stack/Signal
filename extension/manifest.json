@@ -15,6 +15,6 @@
     { "matches": ["https://www.instagram.com/*"], "js": ["adapters/instagram.js", "content.js"], "css": ["ui/v20.css", "ui/site.css"], "run_at": "document_idle" }
   ],
   "web_accessible_resources": [
-    { "resources": ["ui/*.js", "fonts/*"], "matches": ["https://x.com/*", "https://twitter.com/*", "https://www.instagram.com/*"] }
+    { "resources": ["ui/*.js", "fonts/*", "atlas/*", "icons/*"], "matches": ["https://x.com/*", "https://twitter.com/*", "https://www.instagram.com/*"] }
   ]
 }
