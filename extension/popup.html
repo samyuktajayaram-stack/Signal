@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header><span class="lg" id="lg"></span><div><b>Signal</b><small>Cues to look closer at, never a verdict.</small></div></header>
+  <section>
+    <label class="row"><span><b>On X and Instagram</b><small>The logo appears on posts where something stood out.</small></span><input type="checkbox" id="on"><i></i></label>
+  </section>
+  <section>
+    <div class="k">Ask Claude</div>
+    <label class="opt"><input type="radio" name="ask" value="click"><span><b>When I ask</b><small>A button in the pod. Uses your Claude key.</small></span></label>
+    <label class="opt"><input type="radio" name="ask" value="cued"><span><b>Every post with a cue</b><small>Checks as you scroll. About $0.05 to $0.15 a post.</small></span></label>
+  </section>
+  <section>
+    <button class="big" id="listen"><span class="lg2" id="lg2"></span><span><b>Listening</b><small>Speaks up if talk turns to a post you saw. Opens a page you can close anytime.</small></span></button>
+    <button class="big" id="atlas"><span class="lg2" id="lg3"></span><span><b>Atlas</b><small>Every post that got a Community Note, placed by what it says and shows.</small></span></button>
+  </section>
+  <footer id="status">Checking the helper…</footer>
+  <script type="module" src="popup.js"></script>
+</body></html>

@@ -1,0 +1,15 @@
+apnews.com
+reuters.com
+bbc.com
+bbc.co.uk
+npr.org
+pbs.org
+factcheck.afp.com
+politifact.com
+factcheck.org
+snopes.com
+fullfact.org
+leadstories.com
+who.int
+cdc.gov
+nih.gov

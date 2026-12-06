@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Signal · Listening</title><link rel="icon" href="icons/icon32.png"><link rel="stylesheet" href="popup.css"><link rel="stylesheet" href="listen.css"></head>
+<body class="lp">
+  <main>
+    <span class="lg" id="lg"></span>
+    <div class="k">Word of mouth</div>
+    <h1 id="h">Let Signal listen for posts you’ve seen?</h1>
+    <p id="p">If you talk about a post with cues that you scrolled past on X or Instagram, Signal can point you back to it before you pass it on.</p>
+    <ul id="ul">
+      <li>Only posts you saw while Signal was on, and that had cues, can come up.</li>
+      <li>Chrome turns speech into text (it uses Google’s speech service). Signal compares the last 30 seconds on this computer and drops it. Nothing said is saved or logged.</li>
+      <li>Signal stays still in your menu bar until talk turns to one of those posts. Close this tab, or choose Turn off, to stop.</li>
+    </ul>
+    <div class="btns"><button class="cap light" id="go">Turn on</button><button class="cap" id="no">Not now</button></div>
+    <p class="warn" id="warn" hidden></p>
+  </main>
+  <script type="module" src="listen.js"></script>
+</body></html>

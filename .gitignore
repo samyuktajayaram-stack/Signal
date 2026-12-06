@@ -1,0 +1,8 @@
+.env
+node_modules/
+models/base/
+helper/data/live/
+tests/shots/
+__pycache__/
+.DS_Store
+*.part

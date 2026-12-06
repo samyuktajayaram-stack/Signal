@@ -1,0 +1,32 @@
+/* Signal · how the v20 interface sits on X and Instagram (after v20.css). */
+.sg-pod { z-index: 2147483000 !important; font-family: "Geist", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; line-height: normal; text-align: left; }
+.sg-pause { position: absolute; z-index: 2147483000; font-family: "Geist", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; }
+/* the logo's slot in a post's header row */
+.cl-slot { display: flex; align-items: center; flex: none; margin: 0 2px; }
+.cl-slot.ig { margin: 0 6px 0 auto; }
+.sg-mark { cursor: pointer; }
+.sg-mark.quiet .sg-logo { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.sg-mark.quiet svg.dm circle { fill-opacity: .28 !important; }
+.sg-mark.quiet:hover svg.dm circle { fill-opacity: .7 !important; }
+/* light mode (Instagram's default, and X's light theme): keep Signal's tiles dark so they read the same */
+.sg-mark .sg-logo { color-scheme: dark; }
+/* the rest of the feed steps back while a post is open */
+html.sg-focus article:not([data-sg-focus]) { opacity: .32; transition: opacity .4s ease; }
+html.sg-focus [data-testid="sidebarColumn"] { opacity: .2; transition: opacity .4s ease; }
+article { transition: opacity .4s ease; }
+/* one cue's words, marked by the browser's highlight layer (the page itself is never changed) */
+::highlight(sg-strong) { background-color: rgba(255, 77, 94, .38); text-decoration: underline 2px #FF4D5E; text-underline-offset: 4px; }
+::highlight(sg-medium) { background-color: rgba(255, 159, 67, .36); text-decoration: underline 2px #FF9F43; text-underline-offset: 4px; }
+::highlight(sg-faint) { background-color: rgba(255, 213, 79, .3); text-decoration: underline dotted 2px #FFD54F; text-underline-offset: 4px; }
+/* asking Claude */
+.sg-pod .pd-ask { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin: 10px 0 2px; padding: 11px 14px; border-radius: 14px; background: #262626; color: #EDEDED; font-size: 13.5px; font-weight: 500; }
+.sg-pod button.pd-ask:hover { background: #2E2E2E; }
+.sg-pod .pd-ask.busy { justify-content: flex-start; color: #9A9A9A; }
+.sg-pod .pc-pend + .pd-ask { margin-top: 8px; }
+/* the helper isn't running */
+.sg-toast { position: fixed; right: 20px; bottom: 20px; z-index: 2147483000; display: flex; gap: 12px; align-items: flex-start; width: 360px; padding: 14px 16px; border-radius: 18px; background: #161616; color: #EDEDED; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 12px 40px rgba(0,0,0,.5); font: 13px/18px "Geist", -apple-system, sans-serif; }
+.sg-toast .sg-tl { width: 30px; height: 30px; border-radius: 9px; background: #1F1F1F; display: grid; place-items: center; flex: none; }
+.sg-toast b { display: block; font-weight: 500; font-size: 14px; margin-bottom: 2px; }
+.sg-toast small { color: #9A9A9A; font-size: 12.5px; }
+.sg-toast code { font: 12px "Geist Mono", ui-monospace, monospace; color: #EDEDED; }
+.sg-toast button { margin-left: auto; color: #9A9A9A; font-size: 18px; line-height: 1; }
